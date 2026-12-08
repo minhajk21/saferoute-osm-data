@@ -106,6 +106,25 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaisesRegex(download.DownloadError, 'off host'):
             download.resolve_dated(f'{self.base}/x/away-latest.osm.pbf')
 
+    def test_same_host_http_redirect_is_fetched_over_https(self):
+        # Geofabrik's redirects name http:// since about 5 December 2026 (build run 47700492575).
+        self.assertEqual(
+            download.checked_dated('https://download.geofabrik.de/north-america/us/new-york/new-york-latest.osm.pbf',
+                                   'http://download.geofabrik.de/north-america/us/new-york/new-york-261205.osm.pbf'),
+            'https://download.geofabrik.de/north-america/us/new-york/new-york-261205.osm.pbf')
+        self.assertEqual(download.checked_dated('https://h/e/x-latest.osm.pbf', 'https://h/e/x-261205.osm.pbf'),
+                         'https://h/e/x-261205.osm.pbf')
+
+    def test_other_scheme_or_host_changes_still_refused(self):
+        for target in ('http://elsewhere/e/x-261205.osm.pbf', 'https://elsewhere/e/x-261205.osm.pbf',
+                       'ftp://h/e/x-261205.osm.pbf'):
+            with self.assertRaisesRegex(download.DownloadError, 'off host'):
+                download.checked_dated('https://h/e/x-latest.osm.pbf', target)
+        with self.assertRaisesRegex(download.DownloadError, 'off host'):
+            download.checked_dated('http://h/e/x-latest.osm.pbf', 'https://h/e/x-261205.osm.pbf')
+        with self.assertRaisesRegex(download.DownloadError, 'unexpected name'):
+            download.checked_dated('https://h/e/x-latest.osm.pbf', 'http://h/e/x-latest.osm.pbf')
+
     def test_dated_for_a_given_day(self):
         self.assertEqual(download.resolve_dated('https://h/e/greater-london-latest.osm.pbf', '261031'),
                          'https://h/e/greater-london-261031.osm.pbf')

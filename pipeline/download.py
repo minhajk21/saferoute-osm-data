@@ -130,8 +130,20 @@ def resolve_dated(latest_url, date=None):
     loc = headers.get('Location')
     if not loc:
         raise DownloadError(f'HEAD {latest_url}: {status} without Location')
-    dated = urllib.parse.urljoin(latest_url, loc)
+    return checked_dated(latest_url, urllib.parse.urljoin(latest_url, loc))
+
+
+def checked_dated(latest_url, dated):
+    """The redirect's target, if it is a dated file on the same host; else DownloadError.
+
+    Since about 5 December 2026 Geofabrik's -latest redirects name the dated file with http://
+    on the same host (https://download.geofabrik.de/...-latest.osm.pbf -> 307
+    http://download.geofabrik.de/...-261205.osm.pbf). We fetch that same path over https, never
+    over plain http; any other change of scheme or host is refused, as before."""
     a, b = urllib.parse.urlsplit(latest_url), urllib.parse.urlsplit(dated)
+    if a.scheme == 'https' and b.scheme == 'http' and a.netloc == b.netloc:
+        b = b._replace(scheme='https')
+        dated = urllib.parse.urlunsplit(b)
     if (a.scheme, a.netloc) != (b.scheme, b.netloc):
         raise DownloadError(f'{latest_url} redirects off host to {dated}')
     if not re.search(r'-\d{6}\.osm\.pbf$', b.path):
