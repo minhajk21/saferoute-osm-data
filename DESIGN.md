@@ -145,7 +145,7 @@ These are OSM's own integers, so decoding gives exactly the doubles that Overpas
 
 `.github/workflows/build.yml` runs on `ubuntu-24.04`, which for a public repo means 4 vCPU, 16 GB RAM and 14 GB SSD.
 - **Triggers:** `schedule` at `17 20 * * 0` (Sundays 20:17 UTC, once Geofabrik has Saturday's North American files: §11) and `workflow_dispatch`.
-- **Settings:** `timeout-minutes: 240`; two jobs (§11): `build` with `contents: read` only, and `publish` with `contents: write`, `id-token: write`, `attestations: write`; actions pinned by SHA.
+- **Settings:** `timeout-minutes: 350` (GitHub ends any job at 360); two jobs (§11): `build` with `contents: read` only, and `publish` with `contents: write`, `id-token: write`, `attestations: write`; actions pinned by SHA.
 
 1. **Install:** `apt-get install osmium-tool`, then `pip install --require-hashes -r requirements.lock` (pyosmium and shapely, pinned). Fail if less than 6 GB of disk is free.
 2. **Download, one file at a time:**
@@ -166,7 +166,19 @@ These are OSM's own integers, so decoding gives exactly the doubles that Overpas
    - `gh release create data-YYYY-MM-DD` with the packs, `manifest.json` (each source's URL, bytes, MD5, SHA-256 and timestamp; each asset's bytes, SHA-256 and counts; the tool versions; `dataAsOf`; the region boxes), `ATTRIBUTION.txt` and `LICENSE-DATA.md`.
 8. **Keepalive:** commit `LATEST.json` (date, hashes, counts). Delete a release only once it is over 26 weeks old and outside the newest 8 (§11).
 
-**Run time:** expected 30–75 min, a guess. Downloads dominate: about 12 GB at 10–40 MB/s. My pyosmium probe took 39 s for London.
+**Run time:** nearly all download, about 13 GB on one connection, so it follows the speed Geofabrik gives that day. Packing and the checks take about 3 minutes. Seven builds, November and December 2026:
+
+| Started (UTC) | Speed | Result |
+|---|---|---|
+| Wed 11 Nov 01:48 | 4.9 MB/s | 47 min |
+| Sun 15 Nov 23:59 | 4.5 MB/s | 51 min |
+| Mon 23 Nov 23:04 | 1.7 MB/s | 2 h 11 |
+| Thu 3 Dec 08:11 | 0.9 MB/s | stopped at the 4 h limit, 34 of 35 files in |
+| Tue 8 Dec 13:03 | 1.9 MB/s | 1 h 57 |
+| Mon 14 Dec 08:59 | 0.5 MB/s | stopped at 4 h, 25 of 35 |
+| Thu 17 Dec 13:44 | 0.8 MB/s | stopped at 4 h, 31 of 35 |
+
+The limit is now 350 minutes, which is enough from about 0.65 MB/s. A build that runs out of it publishes nothing and its downloads are lost. Below that speed the build would have to be split over two jobs that hand the store on. GitHub starts the Sunday 20:17 run 4 to 13 hours late, so it can land in the European working day, when downloads have been slowest.
 
 **Licence:**
 - `ATTRIBUTION.txt`: "© OpenStreetMap contributors. Data under the Open Database License 1.0, from Geofabrik extracts (download.geofabrik.de)".

@@ -51,7 +51,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    # GitHub ends any job at 360. Nearly all of it is the 13 GB download, at whatever speed Geofabrik
+    # gives us that day: 45 minutes at 5 MB/s, 5 hours at 0.75.
+    timeout-minutes: 350
     permissions:
       contents: read
     outputs:

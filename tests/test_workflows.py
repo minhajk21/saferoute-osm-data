@@ -22,6 +22,11 @@ class BuildWorkflowTest(unittest.TestCase):
     def test_schedule_is_sunday_evening_utc(self):
         self.assertIn("- cron: '17 20 * * 0'", self.text)
 
+    def test_a_slow_download_day_has_time_to_finish(self):
+        limit = int(re.search(r'\n    timeout-minutes: (\d+)\n', self.build.split('\n  build:\n')[1]).group(1))
+        self.assertGreaterEqual(limit, 340)            # 13 GB at 0.65 MB/s
+        self.assertLess(limit, 360, 'GitHub ends the job there itself')
+
     def test_the_build_job_holds_no_write_token(self):
         job = self.build.split('\n  build:\n')[1]
         perms = re.search(r'\n    permissions:\n((?:      .*\n)+)', job).group(1)
