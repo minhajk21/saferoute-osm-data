@@ -9,21 +9,21 @@
    "sha256": "bea6792fc1a68cb4bb3905c3039fd36a31ff97d26009363b428382c71dd640fb"
   },
   "lighting.pack": {
-   "bytes": 68344186,
-   "sha256": "5d358fcfc4c5f01952854c7397b91b92cf7b14049040408cfecc742f922f8cf8"
+   "bytes": 68596638,
+   "sha256": "4ae4a7d04ae641d8518c2cd70715927f9bf3110a49214656e0806e7e2c115cab"
   },
   "places.pack": {
-   "bytes": 9955715,
-   "sha256": "de97305be5b3df3a4e9263c12e9225e2ec579f32141e52fbb88bbe1e1dcdd4ef"
+   "bytes": 9963536,
+   "sha256": "936a510b6c5e22ae625ac753197586b828d933fb4582022c5f20d71f4a61df17"
   }
  },
- "built_at": "2026-12-21T00:14:56Z",
+ "built_at": "2026-12-29T13:45:09Z",
  "counts": {
-  "lit_ways": 1557504,
-  "places": 73040
+  "lit_ways": 1563317,
+  "places": 73100
  },
- "data_as_of": "2026-12-19T21:20:56Z",
- "data_as_of_epoch": 1797715256,
- "manifest_sha256": "bee0a1d1836467cdd5f554940fbe725e369b981bdd6a8534e8bc51debd888e0b",
- "tag": "data-2026-12-20"
+ "data_as_of": "2026-12-28T21:21:02Z",
+ "data_as_of_epoch": 1798492862,
+ "manifest_sha256": "b613307a2f2850ce1efacbe77a4085f303c04e4dc11c8f22550fbd7ba6032e7b",
+ "tag": "data-2026-12-29"
 }
